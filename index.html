@@ -114,6 +114,62 @@ function convert(){
     console.log(err)
   })
 }
+
+// Copy to clipboard functionality
+copyBtn.onclick = function() {
+  const text = show_text.innerText;
+  if (text && text.trim().length > 0) {
+    navigator.clipboard.writeText(text).then(() => {
+      // Show success notification
+      UIkit.notification({
+        message: 'Text copied to clipboard!',
+        status: 'success',
+        pos: 'top-center',
+        timeout: 2000
+      });
+    }).catch(err => {
+      console.error('Failed to copy text: ', err);
+      UIkit.notification({
+        message: 'Failed to copy text',
+        status: 'danger',
+        pos: 'top-center',
+        timeout: 2000
+      });
+    });
+  }
+}
+
+// Download text functionality
+downloadBtn.onclick = function() {
+  const text = show_text.innerText;
+  if (text && text.trim().length > 0) {
+    // Create a blob with the text content
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    
+    // Create a temporary link and trigger download
+    const a = document.createElement('a');
+    a.href = url;
+    // Generate filename with timestamp
+    const timestamp = new Date().toISOString().slice(0,19).replace(/:/g, '-');
+    a.download = `georgian-ocr-${timestamp}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    
+    // Clean up
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    // Show success notification
+    UIkit.notification({
+      message: 'Text file downloaded!',
+      status: 'success',
+      pos: 'top-center',
+      timeout: 2000
+    });
+  }
+}
+
 </script>
 </body>
 </html>
